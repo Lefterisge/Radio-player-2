@@ -1,13 +1,13 @@
-<!DOCTYPE html>
+;<!DOCTYPE html>
 <html lang="el">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Web Radio Player 📻</title>
+    <title>Web Radio Player με RDS 📻</title>
     <style>
         body {
             font-family: 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #1e1e2f, #2a2a40);
+            background: linear-gradient(135deg, #111, #222);
             color: #fff;
             margin: 0;
             padding: 0;
@@ -18,40 +18,52 @@
         }
 
         .radio-container {
-            background: #222235;
+            background: #1a1a1a;
             padding: 30px;
             border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
             width: 350px;
             text-align: center;
-            border: 1px solid #3a3a55;
+            border: 1px solid #333;
         }
 
         h1 {
-            font-size: 24px;
+            font-size: 22px;
             margin-bottom: 5px;
-            color: #00d2ff;
+            color: #ff3366;
+            letter-spacing: 1px;
         }
 
-        .station-playing {
-            font-size: 14px;
-            color: #a0a0ba;
-            margin-bottom: 25px;
-            height: 20px;
-        }
-
-        /* Στυλ για τη λίστα σταθμών */
-        select {
-            width: 100%;
-            padding: 12px;
-            background: #2a2a40;
-            color: #fff;
+        /* Ενότητα RDS & Album Art */
+        .rds-container {
+            background: #252525;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 20px 0;
             border: 1px solid #444;
+        }
+
+        .album-art {
+            width: 120px;
+            height: 120px;
             border-radius: 10px;
+            margin-bottom: 10px;
+            object-fit: cover;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            background-color: #333;
+        }
+
+        .track-title {
             font-size: 16px;
-            outline: none;
-            cursor: pointer;
-            margin-bottom: 25px;
+            font-weight: bold;
+            color: #fff;
+            margin: 5px 0;
+        }
+
+        .artist-name {
+            font-size: 14px;
+            color: #ff3366;
+            margin: 5px 0;
         }
 
         /* Κουμπιά ελέγχου */
@@ -63,34 +75,30 @@
         }
 
         button {
-            background: #00d2ff;
-            color: #1e1e2f;
+            background: #ff3366;
+            color: white;
             border: none;
-            padding: 15px 30px;
-            font-size: 16px;
+            padding: 12px 28px;
+            font-size: 15px;
             font-weight: bold;
             border-radius: 50px;
             cursor: pointer;
             transition: all 0.2s ease;
-            box-shadow: 0 4px 10px rgba(0, 210, 255, 0.3);
         }
 
         button:hover {
-            background: #00b4db;
+            background: #ff5588;
             transform: scale(1.05);
         }
 
         button.pause-btn {
-            background: #ff4757;
-            color: white;
-            box-shadow: 0 4px 10px rgba(255, 71, 87, 0.3);
+            background: #444;
         }
 
         button.pause-btn:hover {
-            background: #ff6b81;
+            background: #555;
         }
 
-        /* Ρύθμιση έντασης */
         .volume-container {
             display: flex;
             align-items: center;
@@ -98,12 +106,8 @@
             gap: 10px;
         }
 
-        .volume-container span {
-            font-size: 18px;
-        }
-
         input[type="range"] {
-            accent-color: #00d2ff;
+            accent-color: #ff3366;
             cursor: pointer;
             width: 60%;
         }
@@ -112,17 +116,13 @@
 <body>
 
     <div class="radio-container">
-        <h1>Web Radio Player</h1>
-        <div class="station-playing" id="current-station">Επιλέξτε σταθμό για να ξεκινήσετε</div>
-
-        <select id="station-select" onchange="changeStation()">
-            <option value="" disabled selected>-- Επιλογή Σταθμού --</option>
-            <option value="https://stream.radiojar.com/enlefko877">En Lefko 87.7</option>
-            <option value="https://diesi.live24.gr/diesi1013">Diesi 101.3</option>
-            <option value="https://red.live24.gr/red963">Red FM 96.3</option>
-            <option value="https://mad.live24.gr/madradio">Mad Radio 106.2</option>
-        <option value= "https://live24.gr/radio/generic.jsp?sid=3170>TOP FM 106.5"</option>
-            </select>
+        <h1>EN LEFKO 87.7 LIVE</h1>
+        
+        <div class="rds-container">
+            <img id="album-art" class="album-art" src="https://via.placeholder.com/120?text=Radio" alt="Album Art">
+            <div id="track-title" class="track-title">Φορτώνει τίτλο...</div>
+            <div id="artist-name" class="artist-name">Καλλιτέχνης</div>
+        </div>
 
         <div class="controls">
             <button onclick="playRadio()">▶ PLAY</button>
@@ -136,46 +136,63 @@
         </div>
     </div>
 
-    <audio id="audio-player"></audio>
+    <audio id="audio-player" src="https://stream.radiojar.com/enlefko877"></audio>
 
     <script>
         const audio = document.getElementById('audio-player');
-        const stationSelect = document.getElementById('station-select');
-        const currentStationText = document.getElementById('current-station');
         const volumeSlider = document.getElementById('volume-slider');
+        const trackTitle = document.getElementById('track-title');
+        const artistName = document.getElementById('artist-name');
+        const albumArt = document.getElementById('album-art');
 
-        // Αρχική ένταση ήχου στο 50%
         audio.volume = volumeSlider.value;
 
-        // Αλλαγή σταθμού
-        function changeStation() {
-            const selectedUrl = stationSelect.value;
-            const selectedName = stationSelect.options[stationSelect.selectedIndex].text;
-            
-            if (selectedUrl) {
-                audio.src = selectedUrl;
-                currentStationText.textContent = "Αναπαραγωγή: " + selectedName;
-                playRadio();
-            }
-        }
-
-        // Έναρξη
-        function playRadio() {
-            if (audio.src) {
-                audio.play().catch(error => {
-                    console.log("Η αναπαραγωγή μπλοκαρίστηκε από τον browser, πατήστε ξανά Play.");
+        // ΣΥΝΑΡΤΗΣΗ RDS: Τραβάει τα live δεδομένα από το API του En Lefko
+        function updateRDS() {
+            // Χρησιμοποιούμε το επίσημο API του σταθμού μέσω της πλατφόρμας Radiojar
+            fetch('https://cruiser.radiojar.com/api/stations/enlefko877/now_playing/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.title) {
+                        // Το API μας δίνει συνήθως το format "Καλλιτέχνης - Τίτλος"
+                        const parts = data.title.split(' - ');
+                        if (parts.length > 1) {
+                            artistName.textContent = parts[0].trim();
+                            trackTitle.textContent = parts[1].trim();
+                        } else {
+                            trackTitle.textContent = data.title;
+                            artistName.textContent = "En Lefko 87.7";
+                        }
+                    }
+                    
+                    // Αν το API δίνει και εικόνα, την αλλάζουμε, αλλιώς βάζουμε μια default
+                    if (data && data.thumb) {
+                        albumArt.src = data.thumb;
+                    } else {
+                        albumArt.src = "https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?q=80&w=200&auto=format&fit=crop";
+                    }
+                })
+                .catch(error => {
+                    console.error('Σφάλμα κατά την ανανέωση του RDS:', error);
+                    trackTitle.textContent = "Live Πρόγραμμα";
+                    artistName.textContent = "En Lefko 87.7";
                 });
-            } else {
-                alert("Παρακαλώ επιλέξτε πρώτα έναν σταθμό από τη λίστα!");
-            }
         }
 
-        // Παύση
+        // Εκτέλεση του RDS αμέσως μόλις ανοίξει η σελίδα
+        updateRDS();
+        
+        // Ανανέωση των στοιχείων του τραγουδιού κάθε 10 δευτερόλεπτα (10000ms)
+        setInterval(updateRDS, 10000);
+
+        function playRadio() {
+            audio.play();
+        }
+
         function pauseRadio() {
             audio.pause();
         }
 
-        // Ρύθμιση έντασης ήχου
         function changeVolume() {
             audio.volume = volumeSlider.value;
         }
